@@ -56,3 +56,6 @@ jobs:
       - name: Run shared resolver tests
         working-directory: adapter
         run: npm run test:run -- src/tests/claude-cli.test.ts
+      - name: Reject the unsupported CLI before v1 opens watchers
+        working-directory: adapter
+        run: npm run test:run -- src/tests/v1/create-session-options.test.ts -t "unsupported Windows CLI"
