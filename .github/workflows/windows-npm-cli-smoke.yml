@@ -1,0 +1,55 @@
+name: Windows npm CLI session smoke
+on:
+  push:
+    branches: [verify/windows-npm-cli-shim]
+permissions:
+  contents: read
+jobs:
+  session:
+    runs-on: windows-2025
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          path: verification-tools
+          persist-credentials: false
+      - id: revision
+        shell: pwsh
+        run: |
+          Get-Content verification-tools/verification/revision.txt >> $env:GITHUB_OUTPUT
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          path: adapter
+          ref: ${{ steps.revision.outputs.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+        with:
+          node-version: '24.15.0'
+      - name: Install and build the selected adapter
+        working-directory: adapter
+        run: |
+          git rev-parse HEAD
+          Get-CimInstance Win32_OperatingSystem | Select-Object Caption, Version, OSArchitecture
+          node --version
+          npm --version
+          npm ci
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          npm run build
+      - name: Install both npm layouts in paths with spaces
+        run: |
+          $globalPrefix = Join-Path $env:RUNNER_TEMP 'Claude global'
+          $localPrefix = Join-Path $env:RUNNER_TEMP 'Claude project'
+          New-Item -ItemType Directory $localPrefix | Out-Null
+          '{}' | Set-Content (Join-Path $localPrefix 'package.json')
+          npm install --global --prefix "$globalPrefix" --no-audit --no-fund @anthropic-ai/claude-code@2.1.331
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          npm install --prefix "$localPrefix" --no-audit --no-fund @anthropic-ai/claude-code@2.1.331
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          Get-Content (Join-Path $globalPrefix 'claude.cmd')
+          Get-Content (Join-Path $localPrefix 'node_modules/.bin/claude.cmd')
+      - name: Open ACP sessions
+        working-directory: adapter
+        run: node ../verification-tools/verification/session.mjs ${{ steps.revision.outputs.expectation }}
+      - name: Run shared resolver tests
+        working-directory: adapter
+        run: npm run test:run -- src/tests/claude-cli.test.ts
