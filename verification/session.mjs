@@ -86,4 +86,6 @@ if (!baseline) {
   const batch = join(globalDir, 'custom.bat');
   writeFileSync(batch, '@echo off\r\n');
   await session(1, batch, 'diagnostic');
+  const skipped = join(process.env.RUNNER_TEMP, 'Skipped postinstall', 'claude.cmd');
+  await session(1, skipped, 'diagnostic');
 }

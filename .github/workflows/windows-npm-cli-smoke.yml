@@ -47,6 +47,9 @@ jobs:
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
           Get-Content (Join-Path $globalPrefix 'claude.cmd')
           Get-Content (Join-Path $localPrefix 'node_modules/.bin/claude.cmd')
+      - name: Install the published placeholder without lifecycle scripts
+        if: steps.revision.outputs.expectation == 'candidate'
+        run: npm install --global --prefix "$env:RUNNER_TEMP/Skipped postinstall" --ignore-scripts --omit=optional --no-audit --no-fund @anthropic-ai/claude-code@2.1.331
       - name: Open ACP sessions
         working-directory: adapter
         run: node ../verification-tools/verification/session.mjs ${{ steps.revision.outputs.expectation }}
