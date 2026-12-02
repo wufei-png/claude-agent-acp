@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.114.1](https://github.com/agentclientprotocol/claude-agent-acp/compare/v0.114.0...v0.114.1) (2026-12-02)
+
+
+### Bug Fixes
+
+* keep each record of parallel tool calls in `_session/read` and the subagent load replay ([#1747](https://github.com/agentclientprotocol/claude-agent-acp/issues/1747)) ([75376d1](https://github.com/agentclientprotocol/claude-agent-acp/commit/75376d11d67c08c1b711868cad5dfb0596517ce4))
+
+
+### Performance Improvements
+
+* skip history replay for unchanged session reads ([#1736](https://github.com/agentclientprotocol/claude-agent-acp/issues/1736)) ([5fb2db3](https://github.com/agentclientprotocol/claude-agent-acp/commit/5fb2db36eb637bace51a5d4d301b5bd0d3176477))
+
 ## [0.114.0](https://github.com/agentclientprotocol/claude-agent-acp/compare/v0.113.0...v0.114.0) (2026-12-01)
 
 
